@@ -2,6 +2,7 @@
 
 
 
+
 name: Build FLAW FPS BOOSTER PRO
 
 on:
@@ -12,6 +13,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
 
@@ -22,14 +24,24 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Show project folders
+      - name: Find Android project
         run: |
-          pwd
-          ls -la
-          find . -maxdepth 3 -name settings.gradle -o -name build.gradle
+          echo "Repository structure:"
+          find . -maxdepth 5 -type f \( -name settings.gradle -o -name build.gradle \)
+
+          APP_FILE=$(find . -type f -path '*/app/build.gradle' | head -n 1)
+
+          if [ -z "$APP_FILE" ]; then
+            echo "ERROR: app/build.gradle not found"
+            exit 1
+          fi
+
+          PROJECT_DIR=$(dirname "$(dirname "$APP_FILE")")
+          echo "PROJECT_DIR=$PROJECT_DIR" >> "$GITHUB_ENV"
+          echo "Found project: $PROJECT_DIR"
 
       - name: Build APK
-        run: gradle --no-daemon -p . :app:assembleDebug
+        run: gradle --no-daemon -p "$PROJECT_DIR" :app:assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
