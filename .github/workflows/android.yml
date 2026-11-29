@@ -1,8 +1,5 @@
 
 
-
-
-
 name: Build FLAW FPS BOOSTER PRO APK
 
 on:
@@ -16,10 +13,10 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Repository
+      - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Java JDK 17
+      - name: Setup Java
         uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -29,11 +26,10 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Build APK
-        working-directory: FLAW-FPS-BOOSTER-PRO
         run: gradle :app:assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: FLAW-FPS-BOOSTER-PRO-APK
-          path: FLAW-FPS-BOOSTER-PRO/app/build/outputs/apk/debug/*.apk
+          name: FLAW-FPS-BOOSTER-PRO
+          path: app/build/outputs/apk/debug/*.apk
